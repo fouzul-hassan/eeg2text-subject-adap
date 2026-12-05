@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-Vocabulary EEG-to-Text Decoding with FiLM-Based Rapid Subject Adaptation</title>
+<style>
+:root{--bg:#0b0f1a;--card:#141a2b;--ink:#e8ecf5;--mute:#9aa6c0;--a:#6ee7d8;--b:#a78bfa;--c:#f59e6b;--line:#242c44}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,Segoe UI,Roboto,sans-serif}
+a{color:var(--a)}
+nav{position:sticky;top:0;z-index:5;background:#0b0f1acc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 24px;overflow-x:auto;font-size:14px}
+nav a{color:var(--mute);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--a)}
+header{padding:90px 24px 60px;text-align:center;background:radial-gradient(ellipse at 50% 0,#1b2a4a,transparent 70%)}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.15;max-width:900px;margin:0 auto 20px}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.auth{color:var(--mute)}.auth b{color:var(--ink)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.badges span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;color:var(--mute)}
+main{max-width:920px;margin:auto;padding:0 24px 80px}
+section{padding-top:56px}
+h2{font-size:28px;margin:0 0 14px}h2::before{content:"";display:inline-block;width:8px;height:24px;background:linear-gradient(var(--a),var(--b));border-radius:4px;margin-right:12px;vertical-align:-3px}
+h3{font-size:19px;margin:28px 0 6px;color:var(--a)}
+p{margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:26px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat big{display:block;font-size:34px;font-weight:700;color:var(--a)}.stat small{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}tr.hl td{color:var(--a);font-weight:600}
+caption{caption-side:top;text-align:left;color:var(--mute);font-size:14px;padding-bottom:8px}
+.tablewrap{overflow-x:auto}
+.pipe{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center}
+.pipe div{flex:1 1 150px;background:#0f1424;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:14px}
+.pipe div b{display:block;color:var(--ink);margin-bottom:4px}.pipe .nov{border-color:var(--b)}
+.pipe i{align-self:center;color:var(--mute);font-style:normal}
+.stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--mute);flex-wrap:wrap;margin-bottom:8px}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{background:#0f1424;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer;font:inherit;font-size:14px}
+.tabs button.on{color:var(--bg);background:var(--a);border-color:var(--a)}
+svg{width:100%;height:auto}svg text{fill:var(--mute);font-size:12px}
+.bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b))}
+.row{display:grid;grid-template-columns:140px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{background:#0f1424;border-radius:6px}
+ol.refs{font-size:14px;color:var(--mute);padding-left:22px}ol.refs li{margin-bottom:6px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
+</style>
+</head>
+<body>
+<nav>
+<a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#method">Method</a><a href="#results">Results</a><a href="#adapt">Adaptation</a><a href="#uncertainty">Uncertainty</a><a href="#discussion">Discussion</a><a href="#refs">References</a>
+</nav>
+
+<header>
+<h1>Open-Vocabulary <span>EEG-to-Text</span> Decoding with FiLM-Based Rapid Subject Adaptation and Uncertainty-Aware Generation</h1>
+<div class="auth"><b>Sachith Jeewantha Jayalath</b> &amp; <b>Fouzul Hassan</b><br>Informatics Institute of Technology, affiliated with Robert Gordon University, Aberdeen, UK · Colombo, Sri Lanka</div>
+<div class="badges"><span>Brain-Computer Interface</span><span>EEG-to-Text</span><span>Cross-Modal Decoding</span><span>FiLM Subject Adaptation</span><span>Parameter-Efficient Fine-Tuning</span><span>Uncertainty Estimation</span></div>
+</header>
+
+<main>
+<section id="abstract">
+<h2>Abstract</h2>
+<p>Decoding natural language from non-invasive brain signals remains difficult because EEG is noisy, highly subject-specific, and weakly structured for linguistic inference. We formulate EEG-to-text decoding as an open-vocabulary cross-modal sequence transduction problem and present a modular architecture combining a convolutional EEG encoder with feature-wise linear modulation (FiLM) for subject conditioning, a learned bridge into a frozen FLAN-T5-Base language model adapted with LoRA and per-layer EEG adapters, and a predictive variance head for token-level uncertainty. It is trained with a three-stage curriculum (self-supervised reconstruction, contrastive alignment, generative fine-tuning).</p>
+<p>On ZuCo 2.0 the system decodes open-vocabulary text from raw EEG and collapses to BLEU-1 = 0.0000 across all n-gram orders under a matched Gaussian-noise input, giving a fully signal-attributable gain. Using only <b>64 trainable parameters per subject</b>, the FiLM embedding adapts to three unseen ZuCo 1.0 subjects, recovering up to <b>97.6%</b> of the in-distribution ceiling with as few as 20 samples.</p>
+<div class="stats">
+<div class="stat"><big>0.0000</big><small>BLEU-1 under noise, all n-gram orders</small></div>
+<div class="stat"><big>64</big><small>trainable parameters per new subject</small></div>
+<div class="stat"><big>97.6%</big><small>of in-distribution ceiling recovered</small></div>
+<div class="stat"><big>r = 0.51</big><small>learned vs. MC-Dropout uncertainty</small></div>
+</div>
+</section>
+
+<section id="intro">
+<h2>1 Introduction</h2>
+<p>For people who have lost speech through ALS, stroke, or brainstem injury, translating brain activity into language is profoundly consequential. Invasive BCIs are accurate but require neurosurgery. EEG is a non-invasive, wearable alternative, yet turning it into fluent open-vocabulary text is obstructed by low signal fidelity, strong inter-subject variability, and the structural distance between neural dynamics and linguistic form.</p>
+<p>Wang and Ji introduced the open-vocabulary EEG-to-text task on ZuCo and reported BLEU-1 of 40.1% with teacher forcing. Two structural problems persist: (1) much reported performance is an artefact of teacher forcing and missing noise baselines — a model fed Gaussian noise can score comparably to one fed real EEG; (2) models degrade sharply on unseen subjects, and the few that adapt need expensive full-model fine-tuning.</p>
+<h3>Contributions</h3>
+<div class="card"><ol>
+<li>A modular <b>CNN → bridge → LLM</b> architecture decoding text from raw 105-channel EEG, validated with no teacher forcing and a matched Gaussian-noise control.</li>
+<li><b>Rapid subject adaptation via FiLM</b>: a single 64-parameter embedding adapts to unseen subjects from a physically separate dataset (ZuCo 1.0).</li>
+<li><b>Uncertainty-aware generation</b>: a predictive variance head gives token-level confidence that supports confidence-filtered decoding and agrees with MC-Dropout.</li>
+<li><b>Strong signal grounding</b>: BLEU collapses to 0.0000 under noise, a cleaner attribution guarantee than GLIM, whose outputs retain measurable noise performance.</li>
+</ol></div>
+<h3>Related work in brief</h3>
+<p>Prior work added masked pre-training and multi-view transformers (EEG2Text), discrete EEG-wave encoding (DeWave), and contrastive EEG-text masked autoencoding (CET-MAE). Jo et al. showed that under strict autoregressive decoding, models collapse to repetitive prefixes regardless of EEG or noise input, and urged noise baselines as a mandatory control. FiLM, LoRA and adapters supply the parameter-efficient conditioning tools; we treat subject variability as informative structure in a separable embedding rather than noise to be removed.</p>
+</section>
+
+<section id="method">
+<h2>3 Method</h2>
+<p>Given EEG <i>X</i> ∈ ℝ<sup>C×T</sup> recorded during silent reading, we model <i>p(y | X)</i> with a CNN encoder producing neural feature tokens, a bridge projecting them into a pretrained encoder-decoder LM embedding space, and a decoder generating text.</p>
+<div class="card">
+<div class="pipe">
+<div><b>EEG input</b>(B, 105, 5500)<br>500 Hz · 11 s · 18 subjects</div><i>→</i>
+<div class="nov"><b>Subject-aware CNN encoder</b>6 blocks, FiLM at block 5<br>→ 171 tokens × 256</div><i>→</i>
+<div><b>EEG bridge</b>MLP 256→512→768<br>+ positional &amp; type token</div><i>→</i>
+<div><b>FLAN-T5-Base</b>frozen + LoRA + 12 EEG adapters</div><i>→</i>
+<div class="nov"><b>Output heads</b>contrastive · variance</div>
+</div>
+<p style="margin:14px 0 0;font-size:14px;color:var(--mute)">Purple outline = novel components. About 9M trainable parameters in total; the FLAN-T5 backbone stays frozen.</p>
+</div>
+<h3>3.3 Subject-aware CNN encoder</h3>
+<p>Six blocks: <b>(1)</b> multi-scale temporal convolutions (kernels 250/125/64) capturing theta, alpha and beta/gamma; <b>(2)</b> depthwise spatial convolution over all 105 channels; <b>(3)</b> separable temporal blocks; <b>(4)</b> dilated context with residuals; <b>(5)</b> FiLM subject modulation; <b>(6)</b> local refinement, yielding (B, 171, 256).</p>
+<h3>3.4 Bridge and language backbone</h3>
+<p>A two-layer MLP projects 256-d to 768-d. FLAN-T5-Base (250M) is chosen for its encoder-decoder form (EEG enters as <code>inputs_embeds</code>), instruction-tuned priors, and tractable scale. Twelve EEG adapters (768→64→768, zero-init up-projection) are injected, and Stage 3 adds LoRA (r=8, α=16) on Q, K, V, O (~4M params).</p>
+<h3>3.5 FiLM-based rapid subject adaptation</h3>
+<p>A learnable table maps each subject ID to a 64-d embedding; a two-layer MLP produces per-channel scale γ and shift β so that <i>x′ = γ ⊙ x + β</i>. For a new subject, one row is added, warm-started as the mean of the 18 trained embeddings, with a gradient mask so only that row updates. <b>Condition A</b>: embedding only (64 params). <b>Condition B</b>: embedding + shared FiLM MLP (~148K params).</p>
+<h3>3.6 Uncertainty-aware generation</h3>
+<p>A variance head on the final decoder hidden state emits token-level log-variance. Stage 3 minimises a heteroscedastic loss: <i>L = E[ e<sup>−log σ̂²</sup> · L<sub>CE</sub> + 0.5 · log σ̂² ]</i>, where the inverse-variance weight lets the model abstain on ambiguous tokens and the log term prevents trivial inflation. Confidence is <i>c<sub>t</sub> = exp(−log σ̂²<sub>t</sub>)</i>; as a cross-check, N=30 MC-Dropout passes give an empirical log-probability variance.</p>
+<h3>3.7 Three-stage curriculum</h3>
+<div class="stage">
+<div class="card"><b style="color:var(--a)">Stage 1</b><br>Masked reconstruction of encoder feature maps. Trainable: CNN encoder, bridge, FiLM, heads. Backbone fully frozen.</div>
+<div class="card"><b style="color:var(--b)">Stage 2</b><br>Symmetric InfoNCE contrastive alignment (τ = 0.07) with text embeddings, plus 12 EEG adapters. Backbone fully frozen.</div>
+<div class="card"><b style="color:var(--c)">Stage 3</b><br>End-to-end generative fine-tuning under the heteroscedastic loss, plus LoRA. Backbone partially unfrozen.</div>
+</div>
+<p>The staging is essential: a single-stage attempt with FLAN-T5-Large collapsed to a fixed repetitive output regardless of EEG input ("frozen-LM dominance"); downscaling to Base, representation monitoring and contrastive pre-alignment resolved it.</p>
+<h3>4 Experimental setup</h3>
+<p><b>Data.</b> ZuCo 2.0: 18 adults reading 739 Wikipedia sentences, 105 channels at 500 Hz, epochs of shape (N, 105, 5500). For cross-dataset adaptation, three ZuCo 1.0 subjects (ZAB, ZDM, ZDN) contribute 264 pairs each, with 100 held-out test sentences. <b>Protocol.</b> 540-sentence test split with 4-fold leave-4-subjects-out; beam search (k=5) with <b>no teacher forcing</b>; BLEU-1…4, ROUGE, METEOR, WER, BERTScore; matched Gaussian noise as validity control. Adaptation uses N ∈ {5,10,20,50,100} shots, Adam (lr 10<sup>−2</sup>), 20 epochs, 3 seeds.</p>
+</section>
+
+<section id="results">
+<h2>5 Results</h2>
+<h3>5.1 Main performance and signal attribution</h3>
+<p>Every metric improves significantly over the noise baseline (Wilcoxon, p &lt; 0.001). The BLEU family collapses to exactly 0.0000 under noise, so the gain is fully attributable to EEG content. BERTScore F1 improves by 0.1777 absolute (+59% relative).</p>
+<div class="card tablewrap"><table>
+<caption>Table 2 — Real EEG vs. matched Gaussian-noise baseline (ZuCo 2.0 test, N=540). WER: lower is better.</caption>
+<tr><th>Metric</th><th>Real EEG</th><th>Noise</th><th>Δ</th></tr>
+<tr class="hl"><td>BLEU-1</td><td>0.1137</td><td>0.0000</td><td>+0.1137</td></tr>
+<tr><td>BLEU-2</td><td>0.0414</td><td>0.0000</td><td>+0.0414</td></tr>
+<tr><td>BLEU-3</td><td>0.0116</td><td>0.0000</td><td>+0.0116</td></tr>
+<tr><td>BLEU-4</td><td>0.0020</td><td>0.0000</td><td>+0.0020</td></tr>
+<tr><td>ROUGE-1 F</td><td>0.1301</td><td>0.0058</td><td>+0.1243</td></tr>
+<tr><td>ROUGE-L F</td><td>0.1040</td><td>0.0047</td><td>+0.0993</td></tr>
+<tr><td>METEOR</td><td>0.0843</td><td>0.0039</td><td>+0.0804</td></tr>
+<tr><td>WER</td><td>1.1771</td><td>1.0127</td><td>+0.1644</td></tr>
+<tr class="hl"><td>BERTScore F1</td><td>0.4787</td><td>0.3010</td><td>+0.1777</td></tr>
+</table></div>
+
+<h3>5.2 Comparison with prior work</h3>
+<p>Under the no-teacher-forcing protocol, our raw BLEU is below the BART-based baselines and GLIM, which we attribute to scale (FLAN-T5-Base ≈250M vs. BART-Large ≈406M). The distinguishing property is signal grounding: independent audits find GLIM retains "a continued heavy reliance on linguistic priors rather than true neural decoding" under noise, whereas our BLEU is exactly zero.</p>
+<div class="card">
+<div style="font-size:14px;color:var(--mute);margin-bottom:6px">Table 3 — BLEU-1 (%) under autoregressive evaluation, baselines as reproduced by [19]</div>
+<div id="cmp"></div>
+</div>
+</section>
+
+<section id="adapt">
+<h2>Rapid adaptation to unseen subjects</h2>
+<p>Applied directly to ZuCo 1.0 subjects (using the mean of 18 FiLM embeddings as a proxy), the model fails almost completely: mean zero-shot BLEU-1 is just 0.0079 (ZAB 0.0000, ZDM 0.0237, ZDN 0.0000). Optimising only the 64-parameter embedding (Condition A) recovers near-ceiling performance; unfreezing the shared MLP (Condition B, ~148K params) is consistently worse at low shot counts.</p>
+<div class="card">
+<div class="tabs" id="tabs"></div>
+<div class="legend"><span><i style="background:var(--a)"></i>A: embedding (64)</span><span><i style="background:var(--c)"></i>B: emb.+MLP (148K)</span><span><i style="background:#fff;opacity:.5"></i>ZuCo 2.0 ceiling 0.1498</span></div>
+<svg id="chart" viewBox="0 0 640 320" role="img" aria-label="Few-shot adaptation BLEU-1 versus number of samples"></svg>
+<div style="font-size:13px;color:var(--mute)">Few-shot BLEU-1, mean over 3 seeds (Table 5). Hover points for values.</div>
+</div>
+<div class="card tablewrap"><table>
+<caption>Table 6 — Best Condition A vs. ZuCo 2.0 ceiling</caption>
+<tr><th>Subject</th><th>Zero-shot</th><th>Best BLEU-1</th><th>Best N</th><th>% of ceiling</th><th>Params</th></tr>
+<tr class="hl"><td>ZAB</td><td>0.0000</td><td>0.1462 ± .007</td><td>100</td><td>97.6%</td><td>64</td></tr>
+<tr><td>ZDM</td><td>0.0237</td><td>0.1367 ± .004</td><td>50</td><td>91.3%</td><td>64</td></tr>
+<tr><td>ZDN</td><td>0.0000</td><td>0.1371 ± .009</td><td>20</td><td>91.5%</td><td>64</td></tr>
+<tr><td>Ceiling</td><td>—</td><td>0.1498</td><td>—</td><td>100%</td><td>—</td></tr>
+</table></div>
+</section>
+
+<section id="uncertainty">
+<h2>Uncertainty awareness</h2>
+<p>The variance head yields distinct per-subject aleatoric profiles (σ² ∈ [0.10, 0.30]) without subject-specific supervision. Confidence-filtered decoding is monotonic: keeping only high-confidence tokens steadily raises BLEU-1 — a prerequisite for clinical gating. Learned and MC-Dropout uncertainty correlate at <b>r = 0.51</b>, and incorrect tokens receive systematically higher predicted σ. Calibration is moderate (<b>ECE = 26.95%</b>), with miscalibration at extreme confidences, and is a target for post-hoc temperature scaling. Uncertainty was assessed over 3,214 generated tokens.</p>
+</section>
+
+<section id="discussion">
+<h2>6 Discussion &amp; 7 Conclusion</h2>
+<h3>Why the noise control matters</h3>
+<p>The ΔBLEU-1 of +0.1137 over an exactly zero noise baseline answers the critique that gains are teacher-forcing or language-prior artefacts. Stage 2 contrastive alignment forces EEG embeddings into the FLAN-T5 manifold before generation, preventing the decoder dominance that lets prior models score on noise.</p>
+<h3>Constraint breeds effectiveness</h3>
+<p>The 64-parameter embedding beats the 148K-parameter FiLM MLP across nearly all shot counts: the shared MLP already encodes a general modulation function, so personalisation needs only the embedding row. Calibration becomes a minutes-long, 64-number update rather than a retraining job.</p>
+<h3>Deployability</h3>
+<p>Rapid adaptation handles between-subject variability at enrolment; uncertainty handles within-session signal degradation. Neither touches the backbone, so the system scales to new users by storing one small embedding and one variance head per deployment, and token-level confidence enables selective human-in-the-loop correction.</p>
+<h3>Limitations</h3>
+<div class="card"><ul>
+<li>Single passive-reading paradigm, 18 native-English speakers, ~13K pairs.</li>
+<li>Lexical instability (WER 1.1771): semantic categories and syntax are captured but specific referents are substituted (e.g. "Cuba" for "Wyoming").</li>
+<li>ZDM shows high-N instability (σ = 0.0432 at N=100); calibration is only moderate.</li>
+<li>Training cost ≈300 A100 GPU-hours; 30× MC-Dropout overhead motivates distillation for edge use.</li>
+</ul></div>
+<h3>Conclusion</h3>
+<p>Under a strict no-teacher-forcing protocol the model decodes meaningful text from raw EEG and collapses to BLEU-1 = 0.0000 under noise, the cleanest signal-grounding result in the open-vocabulary literature. A 64-parameter FiLM embedding adapts to unseen subjects, and calibrated confidence lets the system flag unreliable outputs. Future work: scale to FLAN-T5-Large, apply temperature scaling, and distil for real-time assistive deployment.</p>
+<p style="font-size:14px;color:var(--mute)"><b>Acknowledgments.</b> The authors thank the University of Zurich NLP Group for the ZuCo corpora and the Centre for Open Science for hosting them, and Dr. Kaminda Wijenayake and Dr. Shanthi Vithanage for guidance on neurophysiological data interpretation. <b>Disclosure.</b> No competing interests.</p>
+</section>
+
+<section id="refs">
+<h2>Selected references</h2>
+<ol class="refs">
+<li>Wang &amp; Ji. Open vocabulary EEG-to-text decoding and zero-shot sentiment classification. AAAI 2022.</li>
+<li>Jo et al. Evaluating EEG-to-text models through noise-based performance analysis. Scientific Reports 15, 350 (2025).</li>
+<li>Liu, Shen &amp; Liu. Learning interpretable representations leads to semantically faithful EEG-to-text generation (GLIM). arXiv:2505.17099 (2025).</li>
+<li>Wang et al. Escaping the BLEU trap. arXiv:2603.03312 (2026).</li>
+<li>Duan et al. DeWave. arXiv:2309.14030 (2023).</li>
+<li>Wang et al. CET-MAE. arXiv:2402.17433 (2023).</li>
+<li>Hollenstein et al. ZuCo (Sci. Data 2018); ZuCo 2.0 (LREC 2020).</li>
+<li>Perez et al. FiLM. AAAI 2018. · Hu et al. LoRA. arXiv:2106.09685 · Houlsby et al. Adapters. ICML 2019.</li>
+<li>Kendall &amp; Gal. What uncertainties do we need in Bayesian deep learning for computer vision? NeurIPS 2017.</li>
+<li>Chung et al. Scaling instruction-finetuned language models. arXiv:2210.11416 · Raffel et al. T5. JMLR 2020.</li>
+</ol>
+<p style="font-size:13px;color:var(--mute)">Full reference list: see the original PDF.</p>
+</section>
+</main>
+<footer>Web version of the paper "Open-Vocabulary EEG-to-Text Decoding with FiLM-Based Rapid Subject Adaptation and Uncertainty-Aware Generation".</footer>
+
+<script>
+// Table 3 bars
+(function(){
+  const d=[["EEG-to-Text (2022)",17.0],["DeWave (2023)",17.3],["CET-MAE (2024)",18.1],["GLIM (2025)",21.3],["Ours (FLAN-T5-Base)",11.4]];
+  document.getElementById('cmp').innerHTML=d.map(([n,v])=>
+   `<div class="row"><span>${n}</span><div class="track"><div class="bar" style="width:${v/25*100}%;${n.startsWith('Ours')?'background:var(--c)':''}"></div></div><b>${v}</b></div>`).join('')+
+   `<div style="font-size:13px;color:var(--mute);margin-top:8px">Under Gaussian noise: ours = 0.0 BLEU-1; GLIM retains measurable non-zero performance [16].</div>`;
+})();
+// Table 5 chart
+(function(){
+  const N=[5,10,20,50,100],ceil=0.1498;
+  const D={ZAB:{A:[.0859,.1321,.1387,.1321,.1462],B:[.0678,.0839,.1068,.1228,.1045]},
+           ZDM:{A:[.1170,.1287,.1314,.1367,.0952],B:[.0792,.0964,.1067,.0885,.1051]},
+           ZDN:{A:[.0935,.1365,.1371,.1212,.1231],B:[.1218,.1165,.1139,.0714,.0918]}};
+  const svg=document.getElementById('chart'),tabs=document.getElementById('tabs');
+  const L=50,R=620,T=15,B=280,max=.17;
+  const x=i=>L+(R-L)*i/4,y=v=>B-(B-T)*v/max;
+  function draw(s){
+    let h='';
+    for(let g=0;g<=.17;g+=.05){h+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="#242c44"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g.toFixed(2)}</text>`}
+    N.forEach((n,i)=>h+=`<text x="${x(i)}" y="${B+20}" text-anchor="middle">${n}</text>`);
+    h+=`<text x="${(L+R)/2}" y="${B+40}" text-anchor="middle">Adaptation samples N</text>`;
+    h+=`<line x1="${L}" x2="${R}" y1="${y(ceil)}" y2="${y(ceil)}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="6 4"/>`;
+    [['A','#6ee7d8'],['B','#f59e6b']].forEach(([k,c])=>{
+      const p=D[s][k].map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+      h+=`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+      D[s][k].forEach((v,i)=>h+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${c}"><title>${k}, N=${N[i]}: ${v}</title></circle>`);
+    });
+    svg.innerHTML=h;
+    [...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent==='Subject '+s));
+  }
+  Object.keys(D).forEach(s=>{const b=document.createElement('button');b.textContent='Subject '+s;b.onclick=()=>draw(s);tabs.appendChild(b)});
+  draw('ZAB');
+})();
+</script>
+</body>
+</html>
