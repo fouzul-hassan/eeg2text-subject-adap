@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'</script>
 <title>Open-Vocabulary EEG-to-Text Decoding with FiLM-Based Rapid Subject Adaptation</title>
 <style>
-:root{--bg:#0b0f1a;--card:#141a2b;--ink:#e8ecf5;--mute:#9aa6c0;--a:#6ee7d8;--b:#a78bfa;--c:#f59e6b;--line:#242c44}
+:root{--bg:#0b0f1a;--card:#141a2b;--ink:#e8ecf5;--mute:#9aa6c0;--a:#6ee7d8;--b:#a78bfa;--c:#f59e6b;--line:#242c44;--panel:#0f1424;--panel2:#10172a;--edge:#2c3656;--navbg:#0b0f1acc;--glow:#1b2a4a;--bad:#f87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f8fc;--card:#ffffff;--ink:#141a2b;--mute:#5a6682;--a:#0d9488;--b:#7c3aed;--c:#ea580c;--line:#dfe5f0;--panel:#eef2f9;--panel2:#f3f6fb;--edge:#c5cee0;--navbg:#f6f8fccc;--glow:#d9e8f7;--bad:#dc2626;color-scheme:light}
+#themeBtn{margin-left:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:2px 14px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+#themeBtn:hover{border-color:var(--a)}
+body,.card,.stat,nav{transition:background .25s,color .25s,border-color .25s}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,Segoe UI,Roboto,sans-serif}
 a{color:var(--a)}
-nav{position:sticky;top:0;z-index:5;background:#0b0f1acc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 24px;overflow-x:auto;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--navbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 24px;overflow-x:auto;font-size:14px}
 nav a{color:var(--mute);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--a)}
-header{padding:90px 24px 60px;text-align:center;background:radial-gradient(ellipse at 50% 0,#1b2a4a,transparent 70%)}
+header{padding:90px 24px 60px;text-align:center;background:radial-gradient(ellipse at 50% 0,var(--glow),transparent 70%)}
 h1{font-size:clamp(28px,5vw,48px);line-height:1.15;max-width:900px;margin:0 auto 20px}
 h1 span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
 .auth{color:var(--mute)}.auth b{color:var(--ink)}
@@ -32,26 +37,27 @@ th{color:var(--mute);font-weight:600}tr.hl td{color:var(--a);font-weight:600}
 caption{caption-side:top;text-align:left;color:var(--mute);font-size:14px;padding-bottom:8px}
 .tablewrap{overflow-x:auto}
 .pipe{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;justify-content:center}
-.pipe div{flex:1 1 150px;background:#0f1424;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:14px}
+.pipe div{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:14px}
 .pipe div b{display:block;color:var(--ink);margin-bottom:4px}.pipe .nov{border-color:var(--b)}
 .pipe i{align-self:center;color:var(--mute);font-style:normal}
 .stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .legend{display:flex;gap:18px;font-size:14px;color:var(--mute);flex-wrap:wrap;margin-bottom:8px}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
 .tabs{display:flex;gap:8px;margin-bottom:10px}
-.tabs button{background:#0f1424;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer;font:inherit;font-size:14px}
+.tabs button{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:6px 16px;cursor:pointer;font:inherit;font-size:14px}
 .tabs button.on{color:var(--bg);background:var(--a);border-color:var(--a)}
 svg{width:100%;height:auto}svg text{fill:var(--mute);font-size:12px}
 .bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--a),var(--b))}
 .row{display:grid;grid-template-columns:140px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.track{background:#0f1424;border-radius:6px}
+.track{background:var(--panel);border-radius:6px}
 ol.refs{font-size:14px;color:var(--mute);padding-left:22px}ol.refs li{margin-bottom:6px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
 </style>
 </head>
 <body>
 <nav>
-<a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#method">Method</a><a href="#results">Results</a><a href="#adapt">Adaptation</a><a href="#uncertainty">Uncertainty</a><a href="#discussion">Discussion</a><a href="#refs">References</a>
+<a href="#demo">How it works</a><a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#method">Method</a><a href="#results">Results</a><a href="#adapt">Adaptation</a><a href="#uncertainty">Uncertainty</a><a href="#discussion">Discussion</a><a href="#refs">References</a>
+<button id="themeBtn" type="button" aria-label="Toggle dark / light theme"></button>
 </nav>
 
 <header>
@@ -61,6 +67,49 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
 </header>
 
 <main>
+<section id="demo">
+<h2>How it works</h2>
+<p>Brain signals from the scalp flow through the encoder, get tuned to the wearer by FiLM, and are translated into text by the language model. Toggle the input to see why the noise control matters.</p>
+<div class="card" style="padding:14px">
+<div class="tabs" id="modeTabs"><button class="on" data-m="eeg">Real EEG</button><button data-m="noise">Gaussian noise</button><span id="sub" style="margin-left:auto;font-size:13px;color:var(--mute);align-self:center">subject embedding: 64 numbers</span></div>
+<svg id="anim" viewBox="0 0 900 340" role="img" aria-label="Animation: EEG cap signals flow through CNN encoder with FiLM, bridge and FLAN-T5 to produce text">
+<defs>
+<linearGradient id="gp" x1="0" x2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient>
+</defs>
+<!-- head + cap -->
+<g transform="translate(20,40)">
+<ellipse cx="80" cy="120" rx="62" ry="78" style="fill:var(--panel2);stroke:var(--edge)" stroke-width="2"/>
+<path d="M18 118 Q80 20 142 118" fill="none" style="stroke:var(--a)" stroke-opacity=".35" stroke-width="10"/>
+<path d="M142 150 l22 18 -22 10z" style="fill:var(--panel2);stroke:var(--edge)" stroke-width="2"/>
+<g id="elec"></g>
+<text x="80" y="226" text-anchor="middle">105-ch EEG cap</text>
+</g>
+<!-- wave box -->
+<g transform="translate(205,70)">
+<rect width="150" height="140" rx="10" style="fill:var(--panel);stroke:var(--line)"/>
+<g id="waves"></g>
+<text x="75" y="160" text-anchor="middle">raw signal · 500 Hz</text>
+</g>
+<!-- stages -->
+<g id="stages" font-size="12"></g>
+<!-- output -->
+<g transform="translate(700,70)">
+<rect width="185" height="140" rx="10" style="fill:var(--panel);stroke:var(--line)"/>
+<foreignObject x="10" y="8" width="165" height="124"><div xmlns="http://www.w3.org/1999/xhtml" id="out" style="font:15px/1.5 system-ui;color:var(--ink);word-wrap:break-word"></div></foreignObject>
+<text x="92" y="160" text-anchor="middle">decoded text</text>
+</g>
+<g id="parts"></g>
+<g transform="translate(20,262)" font-size="12">
+<text x="0" y="14">Token confidence:</text>
+<rect x="110" y="3" width="14" height="14" rx="3" style="fill:var(--a)" opacity="1"/><text x="130" y="14">high</text>
+<rect x="170" y="3" width="14" height="14" rx="3" style="fill:var(--a)" opacity=".4"/><text x="190" y="14">low (flagged)</text>
+</g>
+<text id="cap" x="450" y="320" text-anchor="middle" style="fill:var(--ink);font-size:14px"></text>
+</svg>
+<div style="font-size:12px;color:var(--mute);padding:4px 6px">Illustrative animation, not real model output. Real-EEG decoding gives BLEU-1 = 0.1137; noise gives exactly 0.0000.</div>
+</div>
+</section>
+
 <section id="abstract">
 <h2>Abstract</h2>
 <p>Decoding natural language from non-invasive brain signals remains difficult because EEG is noisy, highly subject-specific, and weakly structured for linguistic inference. We formulate EEG-to-text decoding as an open-vocabulary cross-modal sequence transduction problem and present a modular architecture combining a convolutional EEG encoder with feature-wise linear modulation (FiLM) for subject conditioning, a learned bridge into a frozen FLAN-T5-Base language model adapted with LoRA and per-layer EEG adapters, and a predictive variance head for token-level uncertainty. It is trained with a three-stage curriculum (self-supervised reconstruction, contrastive alignment, generative fine-tuning).</p>
@@ -151,7 +200,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
 <p>Applied directly to ZuCo 1.0 subjects (using the mean of 18 FiLM embeddings as a proxy), the model fails almost completely: mean zero-shot BLEU-1 is just 0.0079 (ZAB 0.0000, ZDM 0.0237, ZDN 0.0000). Optimising only the 64-parameter embedding (Condition A) recovers near-ceiling performance; unfreezing the shared MLP (Condition B, ~148K params) is consistently worse at low shot counts.</p>
 <div class="card">
 <div class="tabs" id="tabs"></div>
-<div class="legend"><span><i style="background:var(--a)"></i>A: embedding (64)</span><span><i style="background:var(--c)"></i>B: emb.+MLP (148K)</span><span><i style="background:#fff;opacity:.5"></i>ZuCo 2.0 ceiling 0.1498</span></div>
+<div class="legend"><span><i style="background:var(--a)"></i>A: embedding (64)</span><span><i style="background:var(--c)"></i>B: emb.+MLP (148K)</span><span><i style="background:var(--ink);opacity:.5"></i>ZuCo 2.0 ceiling 0.1498</span></div>
 <svg id="chart" viewBox="0 0 640 320" role="img" aria-label="Few-shot adaptation BLEU-1 versus number of samples"></svg>
 <div style="font-size:13px;color:var(--mute)">Few-shot BLEU-1, mean over 3 seeds (Table 5). Hover points for values.</div>
 </div>
@@ -210,6 +259,69 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
 <footer>Web version of the paper "Open-Vocabulary EEG-to-Text Decoding with FiLM-Based Rapid Subject Adaptation and Uncertainty-Aware Generation".</footer>
 
 <script>
+// Theme toggle
+(function(){
+  const r=document.documentElement,b=document.getElementById('themeBtn');
+  const sync=()=>b.textContent=r.dataset.theme==='light'?'🌙 Dark':'☀️ Light';
+  b.onclick=()=>{r.dataset.theme=r.dataset.theme==='light'?'dark':'light';localStorage.setItem('theme',r.dataset.theme);sync()};
+  sync();
+})();
+// Pipeline animation
+(function(){
+  const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+  const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+  // electrodes
+  const el=$('elec'),dots=[];
+  [[80,38],[50,52],[110,52],[30,80],[80,70],[130,80],[40,110],[80,100],[120,110],[28,140],[132,140],[80,128]].forEach(([x,y],i)=>{
+    dots.push(mk('circle',{cx:x,cy:y,r:5,style:'fill:var(--a)'},el));
+  });
+  // wave lines
+  const wg=$('waves'),lines=[0,1,2,3].map(i=>mk('polyline',{fill:'none','stroke-width':1.6,stroke:'url(#gp)'},wg));
+  // stages
+  const sg=$('stages'),stages=[
+    {x:385,y:50,w:100,h:90,t:['CNN encoder','multi-scale +','depthwise'],c:'var(--a)'},
+    {x:385,y:150,w:100,h:50,t:['FiLM','subject γ, β'],c:'var(--b)',nov:1},
+    {x:510,y:70,w:80,h:140,t:['Bridge','256→768'],c:'var(--a)'},
+    {x:610,y:70,w:80,h:140,t:['FLAN-T5','+LoRA','+adapters'],c:'var(--c)'}
+  ].map(s=>{
+    const g=mk('g',{},sg);
+    const r=mk('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:10,style:'fill:var(--panel2);stroke:'+s.c,'stroke-width':s.nov?2.5:1.5},g);
+    s.t.forEach((l,i)=>{const t=mk('text',{x:s.x+s.w/2,y:s.y+s.h/2+(i-(s.t.length-1)/2)*15+4,'text-anchor':'middle',style:i?'':'fill:var(--ink);font-weight:600'},g);t.textContent=l});
+    s.r=r;return s;
+  });
+  // flow path for particles
+  const path=[[165,140],[205,140],[355,140],[385,100],[485,100],[510,140],[590,140],[610,140],[690,140],[700,140]];
+  const parts=[];for(let i=0;i<14;i++)parts.push({p:i/14,c:mk('circle',{r:3.5,style:'fill:var(--a)'},$('parts'))});
+  const seg=[];let tot=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(d);tot+=d}
+  const at=p=>{let d=p*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=d/seg[i];return[path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f]}d-=seg[i]}return path[path.length-1]};
+  // text
+  const toks=[['The',1],['team',.9],['studied',.75],['brain',.95],['signals',.9],['during',.5],['reading',.85],['tasks.',.8]];
+  const out=$('out'),cap=$('cap');
+  let mode='eeg',ti=0,last=0,t0=performance.now();
+  const caps={eeg:'Signal-specific features guide every token. Faint words = low confidence, flagged for review.',noise:'Noise carries no signal, so the decoder produces nothing: BLEU-1 = 0.0000. No language-prior leakage.'};
+  function render(){
+    if(mode==='noise'){out.innerHTML='<span style="color:var(--mute)">— no output —</span>';return}
+    out.innerHTML=toks.slice(0,ti).map(([w,c])=>`<span style="opacity:${.35+.65*c};color:var(--a)">${w}</span>`).join(' ')+(ti<toks.length?'<span style="color:var(--mute)">▌</span>':'');
+  }
+  function setMode(m){mode=m;ti=0;last=0;cap.textContent=caps[m];
+    document.querySelectorAll('#modeTabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    parts.forEach(p=>p.c.setAttribute('style','fill:'+(m==='eeg'?'var(--a)':'var(--bad)')));render()}
+  document.querySelectorAll('#modeTabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+  setMode('eeg');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function frame(now){
+    const t=(now-t0)/1000;
+    dots.forEach((d,i)=>d.setAttribute('opacity',.45+.55*Math.abs(Math.sin(t*3+i))*(mode==='eeg'?1:Math.random())));
+    lines.forEach((ln,k)=>{let pts='';for(let i=0;i<=60;i++){const x=i*2.4+4;
+      const v=mode==='eeg'?Math.sin(i*.35+t*6+k*1.3)*8+Math.sin(i*.9+t*9+k)*4:(Math.random()-.5)*26;
+      pts+=x+','+(24+k*30+v)+' '}ln.setAttribute('points',pts)});
+    parts.forEach(p=>{p.p=(p.p+.0035)%1;const [x,y]=at(p.p);p.c.setAttribute('cx',x);p.c.setAttribute('cy',y);p.c.setAttribute('opacity',mode==='eeg'?1:(p.p>.62?0:.7))});
+    stages.forEach((s,i)=>s.r.setAttribute('fill-opacity',1));
+    if(mode==='eeg'&&now-last>(ti>=toks.length?3000:650)){last=now;ti=ti>=toks.length?0:ti+1;render()}
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){ti=toks.length;render();frame(performance.now())}else requestAnimationFrame(frame);
+})();
 // Table 3 bars
 (function(){
   const d=[["EEG-to-Text (2022)",17.0],["DeWave (2023)",17.3],["CET-MAE (2024)",18.1],["GLIM (2025)",21.3],["Ours (FLAN-T5-Base)",11.4]];
@@ -228,14 +340,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:30px}
   const x=i=>L+(R-L)*i/4,y=v=>B-(B-T)*v/max;
   function draw(s){
     let h='';
-    for(let g=0;g<=.17;g+=.05){h+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="#242c44"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g.toFixed(2)}</text>`}
+    for(let g=0;g<=.17;g+=.05){h+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" style="stroke:var(--line)"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end">${g.toFixed(2)}</text>`}
     N.forEach((n,i)=>h+=`<text x="${x(i)}" y="${B+20}" text-anchor="middle">${n}</text>`);
     h+=`<text x="${(L+R)/2}" y="${B+40}" text-anchor="middle">Adaptation samples N</text>`;
-    h+=`<line x1="${L}" x2="${R}" y1="${y(ceil)}" y2="${y(ceil)}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="6 4"/>`;
-    [['A','#6ee7d8'],['B','#f59e6b']].forEach(([k,c])=>{
+    h+=`<line x1="${L}" x2="${R}" y1="${y(ceil)}" y2="${y(ceil)}" style="stroke:var(--ink)" stroke-opacity=".5" stroke-dasharray="6 4"/>`;
+    [['A','var(--a)'],['B','var(--c)']].forEach(([k,c])=>{
       const p=D[s][k].map((v,i)=>`${x(i)},${y(v)}`).join(' ');
-      h+=`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
-      D[s][k].forEach((v,i)=>h+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${c}"><title>${k}, N=${N[i]}: ${v}</title></circle>`);
+      h+=`<polyline points="${p}" fill="none" style="stroke:${c}" stroke-width="2.5"/>`;
+      D[s][k].forEach((v,i)=>h+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" style="fill:${c}"><title>${k}, N=${N[i]}: ${v}</title></circle>`);
     });
     svg.innerHTML=h;
     [...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent==='Subject '+s));
